@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: fhk-asset-service-dev
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mariadb://asset-mariadb.dev.internal:3306/assetdb}
+    username: ${SPRING_DATASOURCE_USERNAME:assetuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:assetpass}
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate   # dev부터는 DDL은 Flyway/SQL로 관리하는 것을 권장
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MariaDBDialect
+
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:asset-redis.dev.internal}
+      port: ${SPRING_REDIS_PORT:6379}
+      password: ${SPRING_REDIS_PASSWORD:}
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:kafka.dev.internal:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+server:
+  port: ${SERVER_PORT:8080}
+
+fhk:
+  asset:
+    cdn-base-url: ${FHK_ASSET_CDN_BASE_URL:https://cdn-dev.fhk.com}
+    region: ${FHK_ASSET_REGION:ap-northeast-2}
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: INFO
+    org.springframework.kafka: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics,prometheus"
+  metrics:
+    tags:
+      application: fhk-asset-service-dev

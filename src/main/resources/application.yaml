@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: fhk-asset-service
+  profiles:
+    # 아무 것도 안 주면 local 프로필로 동작
+    active: local
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mariadb://localhost:3307/assetdb}
+    username: ${SPRING_DATASOURCE_USERNAME:assetuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:assetpass}
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update   # 로컬에서는 편의상 update, 실제 운영/개발은 validate 권장
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MariaDBDialect
+
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6479}
+      password: ${SPRING_REDIS_PASSWORD:}  # 없으면 빈 값
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9192}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+server:
+  port: ${SERVER_PORT:8083}
+
+fhk:
+  asset:
+    cdn-base-url: ${FHK_ASSET_CDN_BASE_URL:http://localhost:8081/assets}  # 로컬 테스트용
+    region: ${FHK_ASSET_REGION:ap-northeast-2}
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
+    org.springframework.kafka: INFO
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics"
